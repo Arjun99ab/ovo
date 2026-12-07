@@ -87,7 +87,7 @@ let createReplayRow = (replayObj) => {
         levelVersionText.style[a] = c[a];
     });
 
-    levelVersionText.innerHTML = replayObj.version;
+    levelVersionText.textContent = replayObj.version;
     levelBox.appendChild(levelVersionText);
 
     let levelLevelText = document.createElement("div");
@@ -106,7 +106,7 @@ let createReplayRow = (replayObj) => {
         levelLevelText.style[a] = c[a];
     });
 
-    levelLevelText.innerHTML = replayObj.levelNumber;
+    levelLevelText.textContent = replayObj.levelNumber;
     levelBox.appendChild(levelLevelText);
 
     let levelTimeText = document.createElement("div");
@@ -125,7 +125,7 @@ let createReplayRow = (replayObj) => {
         levelTimeText.style[a] = c[a];
     });
 
-    levelTimeText.innerHTML = replayObj.time;
+    levelTimeText.textContent = replayObj.time;
     levelBox.appendChild(levelTimeText);
 
     return levelBox;  

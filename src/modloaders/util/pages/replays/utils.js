@@ -2,7 +2,7 @@ import { backendConfig } from "../../../modloader.js";
 import { createConfirmReloadModal, createNotifyModal } from "../../modals.js"
 import { modsPendingReload } from "../../modals.js";
 import { notify } from "../../ovo.js";
-export { compareLevelQueue, setCompareLevelQueue, currentLevelObj, setLevel, customModNum, incCustomModNum, compressWithStream, decompressWithStream, compressAndStoreInIndexedDB, convert_formated_hex_to_bytes, compressedToLZMA, saveToIndexedDB, decompressMultipleWithStream}
+export { compareLevelQueue, setCompareLevelQueue, currentLevelObj, setLevel, customModNum, incCustomModNum, compressWithStream, decompressWithStream, compressAndStoreInIndexedDB, convert_formated_hex_to_bytes, compressedToLZMA, saveToIndexedDB, decompressMultipleWithStream, readReplayInfo}
 
 let customModNum = 0;
 function incCustomModNum() {
@@ -19,6 +19,16 @@ function setCompareLevelQueue(queue) {
   compareLevelQueue = queue;
 } 
 
+
+function readReplayInfo(contents) {
+  let lastFrame = JSON.parse(contents).data.at(-1);
+  let time = lastFrame[0][1];
+  let levelName = lastFrame[1][1];
+  if (typeof time !== "string" || !/^[\d:.]+$/.test(time) || typeof levelName !== "string") {
+    throw new Error("Invalid replay file");
+  }
+  return { time, levelNumber: parseInt(levelName.split(" ")[1]) };
+}
 
 async function compressWithStream(data) {
   const encoder = new TextEncoder();

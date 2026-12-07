@@ -4,7 +4,7 @@ import { enableClick } from "./ovo.js";
 export {modsPendingReload};
 let modsPendingReload = [];
 
-function createNotifyModal (text) {
+function createNotifyModal (text, title = "") {
     //Create background div
     let notifyBg = document.createElement("div");
     notifyBg.id = "notify-bg";
@@ -53,12 +53,20 @@ function createNotifyModal (text) {
         color: "black",
         fontSize: "2vw",
         cursor: "default",
+        whiteSpace: "pre-line",
     };
     Object.keys(c).forEach(function (a) {
         infoText.style[a] = c[a];
     });
 
-    infoText.innerHTML = text;
+    infoText.textContent = text;
+    if (title) {
+        let titleText = document.createElement("div");
+        titleText.style.fontWeight = "bold";
+        titleText.style.textDecoration = "underline";
+        titleText.textContent = title;
+        infoText.prepend(titleText);
+    }
     
     // Create buttons container
     let buttonsContainer = document.createElement("div");

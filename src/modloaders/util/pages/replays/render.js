@@ -1160,7 +1160,7 @@ let loadReplayDetails = (replayObj) => {
   titleText.style.fontSize = "4.5vh";
   titleText.style.textAlign = "center";
   titleText.style.textDecoration = "underline";
-  titleText.innerHTML = replayObj.name;
+  titleText.textContent = replayObj.name;
   headerText.appendChild(titleText);
 
   replayDetailsDescDiv.appendChild(headerText);
@@ -1169,25 +1169,25 @@ let loadReplayDetails = (replayObj) => {
 
   let versionText = document.createElement("div");
   versionText.id = "version-text";
-  versionText.innerHTML = "Version: " + replayObj.version;
+  versionText.textContent = "Version: " + replayObj.version;
   versionText.style.fontSize = "3vh";
   // versionText.style.padding = "10px";
 
   let timeText = document.createElement("div");
   timeText.id = "time-text";
-  timeText.innerHTML = "Time: " + replayObj.time;
+  timeText.textContent = "Time: " + replayObj.time;
   timeText.style.fontSize = "3vh";
   // timeText.style.padding = "10px";
 
   let levelText = document.createElement("div");
   levelText.id = "level-number-text";
-  levelText.innerHTML = "Level: " + replayObj.levelNumber;
+  levelText.textContent = "Level: " + replayObj.levelNumber;
   levelText.style.fontSize = "3vh";
   // levelText.style.padding = "10px";
 
   let descText = document.createElement("div");
   descText.id = "desc-text";
-  descText.innerHTML = replayObj.description;
+  descText.textContent = replayObj.description;
   descText.style.fontSize = "3vh";
   // descText.style.padding = "10px";
 

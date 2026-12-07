@@ -331,7 +331,7 @@ const createPackCard = (pack, activeIds, refresh, onEdit) => {
   });
 
   let name = document.createElement("span");
-  name.innerHTML = pack.name;
+  name.textContent = pack.name;
   appendAuthor(name, pack.author);
   c = {
     fontSize: "1.4vw",

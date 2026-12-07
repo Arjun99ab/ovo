@@ -294,7 +294,7 @@ const createTextureRow = (texture, replacements) => {
       let dataUrl = await readFileAsDataUrl(file);
       replacements.set(texture.path, dataUrl);
       preview.src = dataUrl;
-      status.innerHTML = file.name;
+      status.textContent = file.name;
       status.style.color = "rgb(45, 186, 47)";
       uploadButton.innerHTML = "Replace";
     } catch (error) {

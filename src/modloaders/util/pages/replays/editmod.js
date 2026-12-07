@@ -1,7 +1,7 @@
 import { backendConfig } from "../../../modloader.js";
 import { createNotifyModal } from "../../modals.js";
 import { loadReplayCompare } from "./render.js";
-import { compareLevelQueue, setCompareLevelQueue, compressAndStoreInIndexedDB, convert_formated_hex_to_bytes, saveToIndexedDB } from "./utils.js";
+import { compareLevelQueue, setCompareLevelQueue, compressAndStoreInIndexedDB, convert_formated_hex_to_bytes, saveToIndexedDB, readReplayInfo } from "./utils.js";
 import { loadReplayRows } from "./list.js";
 
 export { createUploadPopup, createViewListPopup, createEditPopup }
@@ -446,55 +446,41 @@ let createUploadPopup = () => {
 
 
     let replayContents = null;
-    let replayTime = null;
+    let replayInfo = null;
 
     
 
     
     uploadArea.addEventListener("change", (e) => {
       let file = e.target.files[0];
+      replayContents = null;
+      replayInfo = null;
       if (file) {
         fileInfo.innerText = `${file.name}\n(${(file.size / 1024).toFixed(2)} KB)`;
         let reader = new FileReader();
         reader.onload = function(e) {
           let contents = e.target.result;
-          try {
-            let x = JSON.parse(contents);
-            replayContents = contents;
+          let loadReplay = (text) => {
+            try {
+              replayInfo = readReplayInfo(text);
+              replayContents = text;
+            } catch (err) {
+              console.log(err);
+              fileInfo.innerText = "Invalid replay file.";
+            }
+          };
 
-            replayTime = x.data.at(-1)[0][1];
+          if (contents.trim().startsWith("{")) {
+            loadReplay(contents);
             return;
-          } catch (e) {
-            console.log("invalid json, decompressing first")
           }
+          // not json, decompress first
           let hexList = convert_formated_hex_to_bytes(contents);
-          let LZMA_WORKER = window.LZMA_WORKER;
-          LZMA_WORKER.decompress(hexList, function on_decompress_complete(result) {
-            let jsoned = JSON.parse(result);
-            replayTime = jsoned.data.at(-1)[0][1];
-            replayContents = result;
-            // compressWithStream(result).then((result2) => {
-            //   console.log(result2)
-            //   for(let i = 0; i < result2.byteLength; i++) {
-            //     console.log(result2[i]);
-            //   }
-            //   console.log(result2.byteLength);
-            //   decompressWithStream(result2).then((result3) =>
-            //     console.log(result3)
-            //   )
-            // });
-            // compressAndStoreInIndexedDB(result, replayName.value, replayDesc.value).then((result) => {
-            //   console.log(result);
-            // });
-
-            // console.log(compressWithStream(result));
-          });
-          // LZMA_WORKER.compress("apple", 1, function(result) {
-          //   console.log(result);
-          //   LZMA_WORKER.decompress(result, function on_decompress_complete(result) {
-          //     console.log(result);
-          //   });
-          // });
+          if (!hexList || hexList.length === 0) {
+            fileInfo.innerText = "Invalid replay file.";
+            return;
+          }
+          window.LZMA_WORKER.decompress(hexList, loadReplay);
         }
         reader.readAsText(file);
       } else {
@@ -530,12 +516,11 @@ let createUploadPopup = () => {
     saveButton.onclick = function() {
       console.log("save replay");
       console.log(replayName.value);
-      console.log(replayContents);
-      let jsoned = JSON.parse(replayContents);
-      console.log(jsoned)
-      let levelNumber = parseInt(jsoned.data[jsoned.data.length - 1][1][1].split(" ")[1]);
-      console.log(levelNumber);
-      compressAndStoreInIndexedDB(replayContents, replayName.value, replayDesc.value, replayVersion, replayTime, levelNumber).then((result) => {
+      if (!replayContents) {
+        fileInfo.innerText = "Please select a valid replay file.";
+        return;
+      }
+      compressAndStoreInIndexedDB(replayContents, replayName.value, replayDesc.value, replayVersion, replayInfo.time, replayInfo.levelNumber).then((result) => {
         console.log(result);
         loadReplayRows();
       });
@@ -880,7 +865,7 @@ let createUploadPopup = () => {
     dropdownText2.style.margin = "0";
     dropdownText2.style.padding = "0";
     dropdownText2.style.fontSize = "1.5vw";
-    dropdownText2.innerHTML = replayObj.version + " &#9660;";
+    dropdownText2.textContent = replayObj.version + " ▼";
     dropdown.appendChild(dropdownText2);
     // dropdown.style.fontSize = "1.5vw";
 
@@ -1292,11 +1277,9 @@ let createUploadPopup = () => {
       section.addEventListener("drop", function (e) {
         console.log("drop")
         e.preventDefault();
-        let text = e.dataTransfer.getData("text/plain");
-
-        console.log("Dropped text:", text);
-        let replayObj = JSON.parse(text)
-        console.log(replayObj)
+        let replayObj = draggedReplayObj;
+        draggedReplayObj = null;
+        if (!replayObj) return;
 
         if(section.id == "all-rows-section") {
           console.log("dragged to all rows section")
@@ -1565,7 +1548,7 @@ let createUploadPopup = () => {
         levelVersionText.style[a] = c[a];
     });
 
-    levelVersionText.innerHTML = replayObj.version;
+    levelVersionText.textContent = replayObj.version;
     levelBox.appendChild(levelVersionText);
 
     let levelLevelText = document.createElement("div");
@@ -1584,7 +1567,7 @@ let createUploadPopup = () => {
         levelLevelText.style[a] = c[a];
     });
 
-    levelLevelText.innerHTML = replayObj.levelNumber;
+    levelLevelText.textContent = replayObj.levelNumber;
     levelBox.appendChild(levelLevelText);
 
     let levelTimeText = document.createElement("div");
@@ -1603,7 +1586,7 @@ let createUploadPopup = () => {
         levelTimeText.style[a] = c[a];
     });
 
-    levelTimeText.innerHTML = replayObj.time;
+    levelTimeText.textContent = replayObj.time;
     levelBox.appendChild(levelTimeText);
 
     
@@ -1636,8 +1619,8 @@ let createUploadPopup = () => {
 
   levelBox.addEventListener("dragstart", function (e) {
     console.log("dragstart", levelBox);
-    e.dataTransfer.setData("text/plain", JSON.stringify(replayObj));
-    console.log(replayObj)
+    draggedReplayObj = replayObj;
+    e.dataTransfer.setData("text/plain", replayObj.id);
     // levelBox.style.opacity = "0.5";
   });
 
@@ -1651,6 +1634,7 @@ let createUploadPopup = () => {
 
   levelBox.addEventListener("dragend", function (e) {
     console.log("dragend", levelBox);
+    draggedReplayObj = null;
     // e.dataTransfer.setData("text/plain", JSON.stringify(replayObj));
     console.log(replayObj)
 

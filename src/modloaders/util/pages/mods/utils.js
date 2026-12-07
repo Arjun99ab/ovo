@@ -26,7 +26,7 @@ function errorOccur(modId, event) {
   console.error('Error caught when loading custom script', event.detail);
   document.getElementById("menu-bg").style.pointerEvents = "none";
   document.getElementById("menu-bg").style.filter = "blur(1.2px)";
-  createNotifyModal("<u><b>Error: " + event.detail.name + "</b></u><br/>" + event.detail.message)
+  createNotifyModal(event.detail.message, "Error: " + event.detail.name)
 }
 
 
